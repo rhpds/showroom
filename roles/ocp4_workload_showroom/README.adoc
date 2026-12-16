@@ -44,8 +44,9 @@ The implementation is split across a small set of task files:
   - Waits for the Showroom pod to exist and become Running with all containers ready. Fails fast if any container has been stuck in a fatal waiting reason (default `CrashLoopBackOff`) for too many restarts, instead of always burning the full retry budget.
   - On failure, fetches pod logs (including init containers) and full pod YAML, re-checks readiness against that freshest data (in case the pod recovered while logs were being collected), and only then fails with a detailed diagnostic message.
 - `tasks/setup_namespace.yaml`:
-  - Creates a `Namespace` labeled with `guid` and `creator`.
+  - Creates a `Namespace` labeled with `guid` and `creator` (plus `demo.redhat.com/tenant-uuid` when `ocp4_workload_showroom_secure_tenant` is true).
   - If that fails (e.g. on shared clusters), falls back to `ProjectRequest`, treating `AlreadyExists` as success.
+  - With `secure_tenant`, ensures and verifies the tenant label, then creates the EgressFirewall.
 - `tasks/report_variables.yaml`:
   - Waits for the `Route` named `ocp4_workload_showroom_service_name` in `_showroom_namespace`.
   - Builds the Showroom URL and writes:
