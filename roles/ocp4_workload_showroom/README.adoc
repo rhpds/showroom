@@ -125,6 +125,11 @@ Defaults come from `defaults/main.yaml` unless otherwise noted.
 |`showroom-{{ guid | default('00000') }}`
 |Base namespace for single-user deployments. In multi-user mode each user gets `{{ ocp4_workload_showroom_namespace }}-<user>`.
 
+|`ocp4_workload_showroom_validate_certs`
+|boolean
+|`false`
+|Verify the TLS certificate of the OpenShift API for every `kubernetes.core` call and for `helm_template`. Off by default because the API of a freshly provisioned cluster often has a self-signed certificate; set to `true` when the certificate is trusted.
+
 |===
 
 === Content Configuration

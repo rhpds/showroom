@@ -8,7 +8,7 @@
   kubernetes.core.k8s:
     host: "{{ ocp4_workload_showroom_openshift_api_url | default(omit) }}"
     api_key: "{{ ocp4_workload_showroom_openshift_api_token | default(omit) }}"
-    validate_certs: false
+    validate_certs: "{{ ocp4_workload_showroom_validate_certs }}"
     definition:
       apiVersion: v1
       kind: Namespace
@@ -28,7 +28,7 @@
   kubernetes.core.k8s:
     host: "{{ ocp4_workload_showroom_openshift_api_url | default(omit) }}"
     api_key: "{{ ocp4_workload_showroom_openshift_api_token | default(omit) }}"
-    validate_certs: false
+    validate_certs: "{{ ocp4_workload_showroom_validate_certs }}"
     definition:
       apiVersion: project.openshift.io/v1
       kind: ProjectRequest
@@ -54,7 +54,7 @@
   kubernetes.core.k8s:
     host: "{{ ocp4_workload_showroom_openshift_api_url | default(omit) }}"
     api_key: "{{ ocp4_workload_showroom_openshift_api_token | default(omit) }}"
-    validate_certs: false
+    validate_certs: "{{ ocp4_workload_showroom_validate_certs }}"
     state: patched
     api_version: "{{ 'v1' if r_create_showroom_namespace is not failed else 'project.openshift.io/v1' }}"
     kind: "{{ 'Namespace' if r_create_showroom_namespace is not failed else 'Project' }}"
@@ -89,7 +89,7 @@
   kubernetes.core.k8s_info:
     host: "{{ ocp4_workload_showroom_openshift_api_url | default(omit) }}"
     api_key: "{{ ocp4_workload_showroom_openshift_api_token | default(omit) }}"
-    validate_certs: false
+    validate_certs: "{{ ocp4_workload_showroom_validate_certs }}"
     api_version: k8s.ovn.org/v1
     kind: EgressFirewall
     namespace: "{{ _showroom_namespace }}"
@@ -146,7 +146,7 @@
   kubernetes.core.k8s:
     host: "{{ ocp4_workload_showroom_openshift_api_url | default(omit) }}"
     api_key: "{{ ocp4_workload_showroom_openshift_api_token | default(omit) }}"
-    validate_certs: false
+    validate_certs: "{{ ocp4_workload_showroom_validate_certs }}"
     state: present
     definition: "{{ lookup('template', 'egressfirewall.yaml.j2') | from_yaml }}"
   register: r_showroom_egressfirewall
