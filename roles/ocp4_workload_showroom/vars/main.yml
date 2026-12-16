@@ -4,3 +4,18 @@ _showroom_user_data:
   bastion_public_hostname: 'test_hostname'
   bastion_ssh_password: 'test_password'
   bastion_ssh_user_name: 'test_user_name'
+
+# Labels for the Showroom namespace. The tenant-uuid label is only added for
+# secure tenants, where it selects the namespace for AdminNetworkPolicy.
+_showroom_namespace_labels: >-
+  {{
+    {
+      'guid': guid,
+      'creator': 'agnosticd.showroom.ocp4_workload_showroom',
+    }
+    | combine(
+      {'demo.redhat.com/tenant-uuid': ocp4_workload_showroom_tenant_uuid}
+      if (ocp4_workload_showroom_secure_tenant | bool)
+      else {}
+    )
+  }}
