@@ -44,8 +44,9 @@ The implementation is split across a small set of task files:
   - Waits for the Showroom pod to exist and become Running with all containers ready. Fails fast if any container has been stuck in a fatal waiting reason (default `CrashLoopBackOff`) for too many restarts, instead of always burning the full retry budget.
   - On failure, fetches pod logs (including init containers) and full pod YAML, re-checks readiness against that freshest data (in case the pod recovered while logs were being collected), and only then fails with a detailed diagnostic message.
 - `tasks/setup_namespace.yaml`:
-  - Creates a `Namespace` labeled with `guid` and `creator`.
+  - Creates a `Namespace` labeled with `guid` and `creator` (plus `demo.redhat.com/tenant-uuid` when `ocp4_workload_showroom_secure_tenant` is true).
   - If that fails (e.g. on shared clusters), falls back to `ProjectRequest`, treating `AlreadyExists` as success.
+  - With `secure_tenant`, ensures and verifies the tenant label, then creates the EgressFirewall.
 - `tasks/report_variables.yaml`:
   - Waits for the `Route` named `ocp4_workload_showroom_service_name` in `_showroom_namespace`.
   - Builds the Showroom URL and writes:
@@ -124,6 +125,11 @@ Defaults come from `defaults/main.yaml` unless otherwise noted.
 |string
 |`showroom-{{ guid | default('00000') }}`
 |Base namespace for single-user deployments. In multi-user mode each user gets `{{ ocp4_workload_showroom_namespace }}-<user>`.
+
+|`ocp4_workload_showroom_validate_certs`
+|boolean
+|`false`
+|Verify the TLS certificate of the OpenShift API for every `kubernetes.core` call and for `helm_template`. Off by default because the API of a freshly provisioned cluster often has a self-signed certificate; set to `true` when the certificate is trusted.
 
 |===
 
@@ -235,6 +241,86 @@ Defaults come from `defaults/main.yaml` unless otherwise noted.
 |`1Gi`
 |Memory limit for the terminal container.
 |===
+
+=== Tenant Security (EgressFirewall)
+
+Set `ocp4_workload_showroom_secure_tenant: true` to label the Showroom
+namespace for AdminNetworkPolicy isolation and create an EgressFirewall with a
+deny-all default. Used by Zero-Touch catalog items; off everywhere else.
+
+[cols="1,1,1,3",options="header"]
+|===
+|Variable |Type |Default |Description
+
+|`ocp4_workload_showroom_secure_tenant`
+|boolean
+|`false`
+|Label the namespace with `demo.redhat.com/tenant-uuid` and create a deny-all EgressFirewall.
+
+|`ocp4_workload_showroom_egress_allow_domains`
+|list
+|`[]`
+|Extra hostnames allowed out. The content git repo, zero-touch bundle and Antora UI bundle hostnames are auto-allowed from their URLs.
+
+|`ocp4_workload_showroom_egress_allow_cidrs`
+|list
+|`[]`
+|Extra CIDRs allowed out.
+
+|`ocp4_workload_showroom_egress_github_release_domains`
+|list
+|`[release-assets.githubusercontent.com, objects.githubusercontent.com]`
+|Hosts GitHub redirects release downloads to. Auto-allowed only when `ocp4_workload_showroom_zero_touch_bundle` is served from `github.com`.
+
+|`ocp4_workload_showroom_tenant_uuid`
+|string
+|`{{ guid }}`
+|Value of the `demo.redhat.com/tenant-uuid` namespace label used for AdminNetworkPolicy isolation.
+
+|`ocp4_workload_showroom_egress_allow_cluster_api`
+|boolean
+|`terminal_type in ['ocp-terminal', 'showroom', 'both']`
+|Allow the Kubernetes API (control-plane nodes, TCP 6443). Required for `oc` in the Showroom terminal.
+
+|`ocp4_workload_showroom_egress_allow_cluster_routes`
+|boolean
+|`terminal_type in ['ocp-terminal', 'showroom', 'both']`
+|Allow cluster Routes (all nodes, TCP 443). Required for lab steps that reach Gitea or an application's own Route.
+|===
+
+The `demo.redhat.com/tenant-uuid` label is what selects the namespace for
+AdminNetworkPolicy isolation, so the role does not trust it to arrive with the
+namespace. After creation, whether through a `Namespace` or the `ProjectRequest`
+fallback, and also when the namespace already existed, the label is patched on
+and then verified. The play fails if it is missing rather than continuing
+without isolation. On the `ProjectRequest` fallback the `Project` is patched
+instead of the cluster-scoped `Namespace`.
+
+`ocp4_workload_showroom_secure_tenant` needs the OVN-Kubernetes network plugin
+(it provides the `k8s.ovn.org/v1` EgressFirewall API) and an API account that
+is allowed to create an EgressFirewall, which usually means cluster-admin. The
+role checks for the API first and fails with a clear message when it is missing.
+Creation is retried, then fails closed. Turning `secure_tenant` off again does
+not remove an EgressFirewall or label that an earlier run created; they go with
+the namespace.
+
+Both cluster holes default to the terminal type: any terminal type that
+deploys the ocp-terminal container (`ocp-terminal`, its deprecated alias
+`showroom`, or `both`) opens them. A Showroom with no terminal, or a wetty-only
+terminal that SSHes to a bastion, closes them automatically.
+
+The API rule has to be a `nodeSelector`. A `dnsName` rule, or a `dig`-resolved
+`/32` of the API hostname, only reaches the external API VIP — not the
+in-cluster `kubernetes.default` ClusterIP that the terminal's in-pod
+kubeconfig actually uses. The `nodeSelector` covers both, because that
+ClusterIP DNATs to the control-plane node addresses on 6443 and the API VIP is
+held by a control-plane node.
+
+Every Route on the cluster resolves to the same shared ingress VIP, so Route
+access is all-or-nothing and cannot be scoped to one tenant's Routes. With it
+on, a tenant that knows another tenant's Route hostname can reach it; the
+application's own authentication is the boundary. The per-tenant
+AdminNetworkPolicy still blocks direct pod-to-pod traffic across tenants.
 
 === Wetty SSH (Bastion Auto-Login)
 

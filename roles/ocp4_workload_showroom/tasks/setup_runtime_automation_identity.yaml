@@ -38,7 +38,7 @@
   kubernetes.core.k8s:
     host: "{{ ocp4_workload_showroom_openshift_api_url | default(omit, true) }}"
     api_key: "{{ ocp4_workload_showroom_openshift_api_token | default(omit, true) }}"
-    validate_certs: false
+    validate_certs: "{{ ocp4_workload_showroom_validate_certs }}"
     state: present
     definition:
       apiVersion: v1
@@ -60,7 +60,7 @@
   kubernetes.core.k8s:
     host: "{{ ocp4_workload_showroom_openshift_api_url | default(omit, true) }}"
     api_key: "{{ ocp4_workload_showroom_openshift_api_token | default(omit, true) }}"
-    validate_certs: false
+    validate_certs: "{{ ocp4_workload_showroom_validate_certs }}"
     state: present
     definition:
       apiVersion: v1
@@ -84,7 +84,7 @@
   kubernetes.core.k8s_info:
     host: "{{ ocp4_workload_showroom_openshift_api_url | default(omit, true) }}"
     api_key: "{{ ocp4_workload_showroom_openshift_api_token | default(omit, true) }}"
-    validate_certs: false
+    validate_certs: "{{ ocp4_workload_showroom_validate_certs }}"
     api_version: v1
     kind: Secret
     name: "{{ ocp4_workload_showroom_runtime_automation_token_secret_name }}"
@@ -102,7 +102,7 @@
   kubernetes.core.k8s:
     host: "{{ ocp4_workload_showroom_openshift_api_url | default(omit, true) }}"
     api_key: "{{ ocp4_workload_showroom_openshift_api_token | default(omit, true) }}"
-    validate_certs: false
+    validate_certs: "{{ ocp4_workload_showroom_validate_certs }}"
     state: present
     definition:
       apiVersion: rbac.authorization.k8s.io/v1
@@ -133,7 +133,7 @@
   kubernetes.core.k8s:
     host: "{{ ocp4_workload_showroom_openshift_api_url | default(omit, true) }}"
     api_key: "{{ ocp4_workload_showroom_openshift_api_token | default(omit, true) }}"
-    validate_certs: false
+    validate_certs: "{{ ocp4_workload_showroom_validate_certs }}"
     state: present
     definition:
       apiVersion: rbac.authorization.k8s.io/v1
@@ -167,7 +167,7 @@
   kubernetes.core.k8s:
     host: "{{ ocp4_workload_showroom_openshift_api_url | default(omit, true) }}"
     api_key: "{{ ocp4_workload_showroom_openshift_api_token | default(omit, true) }}"
-    validate_certs: false
+    validate_certs: "{{ ocp4_workload_showroom_validate_certs }}"
     state: present
     definition:
       apiVersion: v1

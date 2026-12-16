@@ -3,7 +3,50 @@
 # ocp4_workload_showroom_openshift_api_url: "{{ sandbox_openshift_api_url}}"
 
 ocp4_workload_showroom_name: "showroom"
+
+# Verify the TLS certificate of the OpenShift API for every API call the role
+# makes (kubernetes.core modules and helm_template). Off by default because
+# the API of a freshly provisioned cluster often has a self-signed certificate;
+# set to true when the cluster API certificate is trusted.
+ocp4_workload_showroom_validate_certs: false
 ocp4_workload_showroom_namespace: "showroom-{{ guid | default('00000') }}"
+
+# Secure tenant. When true, the showroom namespace is labeled with
+# demo.redhat.com/tenant-uuid for ANP isolation and an EgressFirewall
+# with deny-all default is created.
+ocp4_workload_showroom_secure_tenant: false
+ocp4_workload_showroom_tenant_uuid: "{{ guid }}"
+
+# Extra domains and CIDRs allowed through the EgressFirewall.
+# Only applies when secure_tenant is true.
+# The content git repo, zero_touch_bundle, and antora UI bundle
+# hostnames are auto-allowed from their URLs; add anything else here.
+ocp4_workload_showroom_egress_allow_domains: []
+ocp4_workload_showroom_egress_allow_cidrs: []
+
+# Hosts that GitHub redirects release-asset downloads to. Auto-allowed only
+# when the zero_touch_bundle is served from github.com. A github.com release
+# URL answers 302 to release-assets.githubusercontent.com; the older
+# objects.githubusercontent.com is kept for GitHub Enterprise and for any
+# redirect that has not moved yet.
+ocp4_workload_showroom_egress_github_release_domains:
+  - release-assets.githubusercontent.com
+  - objects.githubusercontent.com
+
+# Holes in the deny-all EgressFirewall for the Showroom terminal, which runs
+# `oc` against this cluster and reaches lab applications over their Routes.
+# Only applies when secure_tenant is true.
+#
+# The defaults follow the terminal: a Showroom with no terminal, or a wetty
+# terminal that SSHes to a bastion, has nothing needing cluster access, so
+# the holes close on their own. 'showroom' is the deprecated alias for
+# 'ocp-terminal' (kept for backward compatibility); 'both' deploys
+# ocp-terminal alongside wetty, so it needs the holes too. Set either
+# explicitly to override.
+ocp4_workload_showroom_egress_allow_cluster_api: >-
+  {{ ocp4_workload_showroom_terminal_type in ['ocp-terminal', 'showroom', 'both'] }}
+ocp4_workload_showroom_egress_allow_cluster_routes: >-
+  {{ ocp4_workload_showroom_terminal_type in ['ocp-terminal', 'showroom', 'both'] }}
 
 # Override container images (empty = use chart default for the pinned chart version)
 ocp4_workload_showroom_content_image: ""

@@ -16,7 +16,7 @@
   kubernetes.core.k8s:
     host: "{{ ocp4_workload_showroom_openshift_api_url | default(omit) }}"
     api_key: "{{ ocp4_workload_showroom_openshift_api_token | default(omit) }}"
-    validate_certs: false
+    validate_certs: "{{ ocp4_workload_showroom_validate_certs }}"
     definition:
       apiVersion: v1
       kind: Secret
@@ -35,7 +35,7 @@
   environment:
     K8S_AUTH_HOST: "{{ ocp4_workload_showroom_openshift_api_url | default(omit) }}"
     K8S_AUTH_API_KEY: "{{ ocp4_workload_showroom_openshift_api_token | default(omit) }}"
-    K8S_AUTH_VERIFY_SSL: "false"
+    K8S_AUTH_VERIFY_SSL: "{{ ocp4_workload_showroom_validate_certs | bool | string | lower }}"
   kubernetes.core.helm_template:
     chart_repo_url: "{{ ocp4_workload_showroom_chart_package_url }}"
     chart_ref: "{{ ocp4_workload_showroom_deployer_chart_name }}"
@@ -135,7 +135,7 @@
   kubernetes.core.k8s:
     host: "{{ ocp4_workload_showroom_openshift_api_url | default(omit) }}"
     api_key: "{{ ocp4_workload_showroom_openshift_api_token | default(omit) }}"
-    validate_certs: false
+    validate_certs: "{{ ocp4_workload_showroom_validate_certs }}"
     definition: "{{ r_helm_templates.stdout | from_yaml_all }}"
   register: deploy_manifests
   retries: 20
@@ -150,7 +150,7 @@
       kubernetes.core.k8s_info:
         host: "{{ ocp4_workload_showroom_openshift_api_url | default(omit) }}"
         api_key: "{{ ocp4_workload_showroom_openshift_api_token | default(omit) }}"
-        validate_certs: false
+        validate_certs: "{{ ocp4_workload_showroom_validate_certs }}"
         api_version: v1
         kind: Pod
         namespace: "{{ _showroom_namespace }}"
@@ -172,7 +172,7 @@
       kubernetes.core.k8s_info:
         host: "{{ ocp4_workload_showroom_openshift_api_url | default(omit) }}"
         api_key: "{{ ocp4_workload_showroom_openshift_api_token | default(omit) }}"
-        validate_certs: false
+        validate_certs: "{{ ocp4_workload_showroom_validate_certs }}"
         api_version: v1
         kind: Pod
         namespace: "{{ _showroom_namespace }}"
@@ -215,7 +215,7 @@
       kubernetes.core.k8s_log:
         host: "{{ ocp4_workload_showroom_openshift_api_url | default(omit) }}"
         api_key: "{{ ocp4_workload_showroom_openshift_api_token | default(omit) }}"
-        validate_certs: false
+        validate_certs: "{{ ocp4_workload_showroom_validate_certs }}"
         namespace: "{{ _showroom_namespace }}"
         name: "{{ _showroom_pod_name }}"
         all_containers: true
@@ -236,7 +236,7 @@
       kubernetes.core.k8s_log:
         host: "{{ ocp4_workload_showroom_openshift_api_url | default(omit) }}"
         api_key: "{{ ocp4_workload_showroom_openshift_api_token | default(omit) }}"
-        validate_certs: false
+        validate_certs: "{{ ocp4_workload_showroom_validate_certs }}"
         namespace: "{{ _showroom_namespace }}"
         name: "{{ _showroom_pod_name }}"
         container: "{{ item.name }}"
@@ -262,7 +262,7 @@
       kubernetes.core.k8s_info:
         host: "{{ ocp4_workload_showroom_openshift_api_url | default(omit) }}"
         api_key: "{{ ocp4_workload_showroom_openshift_api_token | default(omit) }}"
-        validate_certs: false
+        validate_certs: "{{ ocp4_workload_showroom_validate_certs }}"
         api_version: v1
         kind: Pod
         namespace: "{{ _showroom_namespace }}"
