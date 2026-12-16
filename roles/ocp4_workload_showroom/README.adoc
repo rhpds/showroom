@@ -261,6 +261,16 @@ deny-all default. Used by Zero-Touch catalog items; off everywhere else.
 |`[]`
 |Extra CIDRs allowed out.
 
+|`ocp4_workload_showroom_egress_github_release_domains`
+|list
+|`[release-assets.githubusercontent.com, objects.githubusercontent.com]`
+|Hosts GitHub redirects release downloads to. Auto-allowed only when `ocp4_workload_showroom_zero_touch_bundle` is served from `github.com`.
+
+|`ocp4_workload_showroom_tenant_uuid`
+|string
+|`{{ guid }}`
+|Value of the `demo.redhat.com/tenant-uuid` namespace label used for AdminNetworkPolicy isolation.
+
 |`ocp4_workload_showroom_egress_allow_cluster_api`
 |boolean
 |`terminal_type in ['ocp-terminal', 'showroom', 'both']`

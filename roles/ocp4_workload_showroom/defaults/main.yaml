@@ -18,6 +18,15 @@ ocp4_workload_showroom_tenant_uuid: "{{ guid }}"
 ocp4_workload_showroom_egress_allow_domains: []
 ocp4_workload_showroom_egress_allow_cidrs: []
 
+# Hosts that GitHub redirects release-asset downloads to. Auto-allowed only
+# when the zero_touch_bundle is served from github.com. A github.com release
+# URL answers 302 to release-assets.githubusercontent.com; the older
+# objects.githubusercontent.com is kept for GitHub Enterprise and for any
+# redirect that has not moved yet.
+ocp4_workload_showroom_egress_github_release_domains:
+  - release-assets.githubusercontent.com
+  - objects.githubusercontent.com
+
 # Holes in the deny-all EgressFirewall for the Showroom terminal, which runs
 # `oc` against this cluster and reaches lab applications over their Routes.
 # Only applies when secure_tenant is true.
