@@ -81,6 +81,32 @@
       Namespace {{ _showroom_namespace }} does not carry the demo.redhat.com/tenant-uuid label
       ({{ ocp4_workload_showroom_tenant_uuid }}); refusing to continue without tenant isolation.
 
+# The EgressFirewall API is provided by OVN-Kubernetes. On any other network
+# plugin the create below fails with an opaque "no matches for kind" error, so
+# check for the API first and say what is actually wrong.
+- name: Check that the cluster provides the EgressFirewall API
+  when: ocp4_workload_showroom_secure_tenant | bool
+  kubernetes.core.k8s_info:
+    host: "{{ ocp4_workload_showroom_openshift_api_url | default(omit) }}"
+    api_key: "{{ ocp4_workload_showroom_openshift_api_token | default(omit) }}"
+    validate_certs: false
+    api_version: k8s.ovn.org/v1
+    kind: EgressFirewall
+    namespace: "{{ _showroom_namespace }}"
+  register: r_egressfirewall_api
+  retries: 20
+  delay: 3
+  until: r_egressfirewall_api is not failed
+
+- name: Assert that the EgressFirewall API exists
+  when: ocp4_workload_showroom_secure_tenant | bool
+  ansible.builtin.assert:
+    that: r_egressfirewall_api.api_found | default(false) | bool
+    quiet: true
+    fail_msg: >-
+      ocp4_workload_showroom_secure_tenant requires the k8s.ovn.org/v1 EgressFirewall API
+      (OVN-Kubernetes network plugin), which this cluster does not provide.
+
 - name: Validate EgressFirewall allow lists
   when: ocp4_workload_showroom_secure_tenant | bool
   ansible.builtin.assert:
@@ -123,3 +149,7 @@
     validate_certs: false
     state: present
     definition: "{{ lookup('template', 'egressfirewall.yaml.j2') | from_yaml }}"
+  register: r_showroom_egressfirewall
+  retries: 20
+  delay: 3
+  until: r_showroom_egressfirewall is not failed
